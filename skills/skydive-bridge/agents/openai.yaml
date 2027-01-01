@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skydive Bridge"
+  short_description: "Run and check macOS tasks with OpenAI Skydive"
+  default_prompt: "Use $skydive-bridge to check Skydive readiness without launching it."

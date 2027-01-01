@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+mkdir -p .build
+bin=.build/bridge
+for file in src/*.swift bridge; do
+    if [[ ! -x "$bin" || "$file" -nt "$bin" ]]; then
+        tmp=$(mktemp -d .build/build.XXXXXXXX)
+        trap 'rm -rf "$tmp"' EXIT
+        /usr/bin/xcrun swiftc -swift-version 5 src/*.swift -o "$tmp/bridge"
+        mv -f "$tmp/bridge" "$bin"
+        rmdir "$tmp"
+        trap - EXIT
+        break
+    fi
+done
+exec "$bin" "$@"

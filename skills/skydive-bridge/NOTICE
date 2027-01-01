@@ -1,0 +1,8 @@
+Skydive Bridge is an independent macOS integration. It is not affiliated with
+or endorsed by OpenAI. No ChatGPT or Skydive binaries are included.
+
+scripts/src/Store.swift adapts skydive.swift from Wangnov/skydive-cli 0.3.1
+https://github.com/Wangnov/skydive-cli/blob/9508869fe660677de8cac42901ad70aba13aa5a1/skydive.swift
+MIT License, Copyright (c) 2026 Wangnov. See LICENSE.
+Changes include ticket format, request construction, error handling and
+removal of URL mode. Storage compatibility depends on undocumented formats.

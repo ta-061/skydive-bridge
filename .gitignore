@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcuserstate
+dist/
+*.sqlite*
+*.log
+.env*
+
+# Drafts for social posts are maintained locally.
+/promotion/
