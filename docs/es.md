@@ -4,6 +4,12 @@
 
 Esta integración independiente permite que Codex envíe una tarea a Skydive en el Mac y reciba un informe en JSON. Es experimental y no añade una interfaz gráfica. Skydive controla el escritorio visible.
 
+![Skydive juega a la izquierda y Codex comprueba la puntuación y el ZIP a la derecha.](../.github/media/starhop.gif)
+
+[Ver la grabación completa (32 s)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
+
+Skydive recoge tres estrellas, guarda la puntuación y exporta un ZIP. Codex recupera los 300 puntos de un Worker de Cloudflare que se ejecuta en el Mac y comprueba el ZIP. El vídeo resume la salida del terminal, acorta las pausas y ralentiza las acciones rápidas. No se desplegó nada en la nube.
+
 ## Instalar desde Codex
 
 > Instala https://github.com/ta-061/skydive-bridge en Codex siguiendo INSTALL.md. Conserva las instalaciones existentes. Comprueba la configuración sin abrir Skydive ni enviar tareas.

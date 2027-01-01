@@ -2,15 +2,39 @@
 
 [日本語](docs/ja.md) · [简体中文](docs/zh.md) · [한국어](docs/ko.md) · [Español](docs/es.md)
 
-After a code change, the tests pass. What does the Mac app actually show?
+Skydive Bridge lets Codex ask OpenAI Skydive to operate a Mac app and get a report back as JSON.
 
-Skydive Bridge lets Codex send a UI check to OpenAI Skydive and read the result as JSON. In this example, Codex fixes a discount bug, Skydive selects three seats and applies the discount, and a local check compares the amount on screen with the expected **$288**. The task never tells Skydive the answer.
+In this playtest, Skydive collects three stars, saves the score and exports the game. Codex checks what happened by reading **300 points** back from the local server and testing the exported ZIP.
+
+![Skydive plays Starhop on the left. On the right, Codex runs the bridge, reads the saved score and checks the ZIP.](.github/media/starhop.gif)
+
+[Watch the build and playtest · 32 s, 1080p](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4) · [Phone version](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-social.mp4)
+
+<details>
+<summary>How the playtest was recorded</summary>
+
+Two Codex CLI sessions ran on a virtual Mac display. In the first, Codex added floating +100 labels to a demo game and built it. In the second, Codex ran the bridge with this request from a prepared text file.
+
+> In Starhop, click all 3 gold stars, then Save score. Read the score. Click View builds and Export ZIP once. Report the score and ZIP filename. Use only Starhop.
+
+The game draws a larger pointer at the input position. The terminal shows selected events from `codex exec --json` through a demo filter. Pauses are trimmed and fast actions slowed down. The score went to Workers KV running locally under Wrangler. The app exported a ZIP on the Mac. Nothing was deployed.
+
+Starhop, the display setup and the verification commands are specific to the demo. The skill only handles the handoff and report. A virtual display still shares the Mac’s input devices.
+
+</details>
+
+<details>
+<summary>Try a reproducible example with QuoteLab</summary>
+
+Codex fixes a discount bug. Skydive selects three seats and applies the discount without being told the expected price. A local check compares the screen, the report and the expected **$288**.
 
 ![Codex corrects a $336 quote, Skydive checks the rebuilt app, and the terminal verifies $288](.github/media/quotelab.gif)
 
 [Reproduce the demo](examples/QuoteLab) · [English video](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/quotelab-en.mp4) · [日本語動画](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/quotelab-ja.mp4)
 
 The clip uses a demo app with an intentional bug. Terminal output is condensed and wait times are shortened. QuoteLab and its verifier are separate from the skill.
+
+</details>
 
 **Experimental · 0.2.0 · MIT** · Independent macOS project. No affiliation with OpenAI. Skydive operates the visible desktop and uses your account.
 

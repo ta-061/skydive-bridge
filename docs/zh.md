@@ -4,6 +4,12 @@
 
 这是一个非官方的实验性技能。Codex 可以将 Mac 桌面任务交给 Skydive，并以 JSON 格式接收报告。无需额外的图形界面。Skydive 会操作当前可见的桌面。
 
+![左侧是 Skydive 操作的游戏，右侧是 Codex 检查得分和 ZIP 文件的终端。](../.github/media/starhop.gif)
+
+[观看完整录屏（32 秒）](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
+
+Skydive 收集三颗星、保存得分并导出 ZIP。Codex 从本地运行的 Cloudflare Worker 读回 300 分，并检查压缩包。录屏精简了终端输出和等待时间，放慢了快速操作。整个演示未部署到云端。
+
 ## 通过 Codex 安装
 
 > 请按照 https://github.com/ta-061/skydive-bridge 的 INSTALL.md 为本机 Codex 安装此技能。保留现有版本。只检查设置，不要启动 Skydive 或发送任务。

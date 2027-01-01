@@ -2,13 +2,37 @@
 
 [English](../README.md) · [简体中文](zh.md) · [한국어](ko.md) · [Español](es.md)
 
-Codexで修正したコードがテストを通っても、実際のアプリに正しい金額が表示されるかは別途確認が必要です。Skydive Bridgeを使うと、CodexからSkydiveに画面操作を依頼し、その結果をJSONで受け取れます。
+Skydive Bridgeは、CodexからMacのSkydiveに画面操作を依頼し、結果をJSONで受け取れる非公式のスキルです。
+
+左のゲームでSkydiveが星を3つ集め、スコアを保存してアプリをZIPに書き出します。右のCodexは、保存先から**300点**を読み出し、ZIPが壊れていないかを検査します。
+
+![左でSkydiveがゲームを操作し、右でCodexが保存された300点とZIPの検査結果を確認する様子](../.github/media/starhop.gif)
+
+[ビルドから動作確認までの動画を見る（32秒・1080p）](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4) · [スマホ向け縦版](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-social.mp4)
+
+<details>
+<summary>撮影方法とデモの範囲</summary>
+
+Macの仮想ディスプレイで、Codex CLIの2つのセッションを収録しました。最初にCodexがデモ用ゲーム「Starhop」に「+100」が浮かぶ演出を追加してビルドしました。次のセッションでは、用意しておいた以下の依頼文をCodexがブリッジ経由でSkydiveに送りました。
+
+> In Starhop, click all 3 gold stars, then Save score. Read the score. Click View builds and Export ZIP once. Report the score and ZIP filename. Use only Starhop.
+
+ゲームは入力位置に合わせて大きなカーソルを表示します。ターミナルには撮影用のフィルターを通して `codex exec --json` の出力を抜粋しています。映像は待ち時間を短縮し、速い操作をスローにしています。
+
+スコアはWranglerでローカル実行したCloudflare WorkersのKVに保存しました。ZIPもMac内に書き出し、外部へのデプロイは行っていません。ゲームや検証処理、撮影環境はスキルに含まれません。仮想ディスプレイでもマウスやキーボードはMac本体と共有します。
+
+</details>
+
+<details>
+<summary>手元で試せる別の例を見る（見積もりアプリの割引計算）</summary>
 
 ![Codexが割引計算を修正し、Skydiveが操作した画面の金額とテストの期待値が一致する様子](../.github/media/quotelab-ja.gif)
 
 [日本語動画](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/quotelab-ja.mp4) · [サンプルのコードと再現手順](../examples/QuoteLab)
 
 デモでは、見積もりアプリに意図的に入れた不具合をCodexが修正します。Skydiveには正解を伝えず、3席を選び20％割引を適用するように依頼しました。最後にサンプル用の検証コードが、画面から直接取得した金額、Skydiveの回答、期待値がすべて288ドルで一致するかを確認します。映像では待ち時間を短縮し、ターミナルの出力を抜粋しています。
+
+</details>
 
 ## Codexに一度頼むだけで導入
 
