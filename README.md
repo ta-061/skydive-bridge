@@ -24,6 +24,8 @@ Paste this into a local Codex chat on macOS 26 or later.
 
 With Swift available, Codex can install the source skill directly. Without the compiler, the prebuilt option installs **five files** including a Universal CLI for Apple Silicon and Intel. It is ad hoc signed and has not been notarized. Neither route installs the example app, demo media, tests or a background service.
 
+If you used the GitHub skill installer directly and the source launcher lost its executable bit, follow [the source install check](INSTALL.md#instructions-for-the-installing-agent).
+
 ## Try it safely
 
 Open a new local Codex session. Try one of these requests.
