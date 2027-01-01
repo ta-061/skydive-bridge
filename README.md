@@ -4,20 +4,22 @@
 
 Skydive Bridge lets Codex ask OpenAI Skydive to operate a Mac app and get a report back as JSON.
 
-In this playtest, Skydive collects three stars, saves the score and exports the game. Codex checks what happened by reading **300 points** back from the local server and testing the exported ZIP.
+In Starhop, Skydive collected three stars, saved the score and exported a ZIP. Here, the interactive Codex CLI replays that recording, reads **300 points** back from the local server and checks the original ZIP.
 
-![Skydive plays Starhop on the left. On the right, Codex runs the bridge, reads the saved score and checks the ZIP.](.github/media/starhop.gif)
+![Prompt typed in the Codex CLI on the right, replay of the Skydive playtest on the left, then score and archive checks](.github/media/starhop-codex.gif)
 
-[Watch the build and playtest · 32 s, 1080p](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4) · [Phone version](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-social.mp4)
+[Codex CLI · build and replay · 43 s](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex.mp4) · [Phone version](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex-social.mp4) · [Original live run · 32 s](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
 
 <details>
-<summary>How the playtest was recorded</summary>
+<summary>What ran in each recording?</summary>
 
-Two Codex CLI sessions ran on a virtual Mac display. In the first, Codex added floating +100 labels to a demo game and built it. In the second, Codex ran the bridge with this request from a prepared text file.
+The 43-second video starts with a prompt typed into Codex CLI. Codex adds a floating +100 effect and rebuilds the game. In a second session, it previews the original task with `bridge preview`, plays a recording of an earlier build and checks that run’s saved data. Playback uses a separate local video player. The GIF starts with the second prompt.
+
+The 32-second video shows the original handoff via `bridge run`. Its terminal displays selected events from `codex exec --json`. This was the task in `play.txt`.
 
 > In Starhop, click all 3 gold stars, then Save score. Read the score. Click View builds and Export ZIP once. Report the score and ZIP filename. Use only Starhop.
 
-The game draws a larger pointer at the input position. The terminal shows selected events from `codex exec --json` through a demo filter. Pauses are trimmed and fast actions slowed down. The score went to Workers KV running locally under Wrangler. The app exported a ZIP on the Mac. Nothing was deployed.
+The game draws a larger pointer at the input position. The recordings trim waits and adjust typing and playback speed. The score went to Workers KV running locally under Wrangler. The app exported a ZIP on the Mac. Nothing was deployed.
 
 Starhop, the display setup and the verification commands are specific to the demo. The skill only handles the handoff and report. A virtual display still shares the Mac’s input devices.
 

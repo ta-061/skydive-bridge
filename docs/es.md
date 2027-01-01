@@ -4,11 +4,11 @@
 
 Esta integración independiente permite que Codex envíe una tarea a Skydive en el Mac y reciba un informe en JSON. Es experimental y no añade una interfaz gráfica. Skydive controla el escritorio visible.
 
-![Skydive juega a la izquierda y Codex comprueba la puntuación y el ZIP a la derecha.](../.github/media/starhop.gif)
+![Codex CLI y reproducción de la partida (43 s)](../.github/media/starhop-codex.gif)
 
-[Ver la grabación completa (32 s)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
+[Codex CLI y reproducción de la partida (43 s)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex.mp4) · [Ejecución original (32 s)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
 
-Skydive recoge tres estrellas, guarda la puntuación y exporta un ZIP. Codex recupera los 300 puntos de un Worker de Cloudflare que se ejecuta en el Mac y comprueba el ZIP. El vídeo resume la salida del terminal, acorta las pausas y ralentiza las acciones rápidas. No se desplegó nada en la nube.
+Tras escribir la petición en Codex CLI a la derecha, se reproduce a la izquierda una grabación anterior de Skydive recogiendo tres estrellas. Codex vuelve a leer los 300 puntos del Worker local y comprueba el ZIP original. El vídeo de 32 segundos muestra el envío de la petición y la partida en directo.
 
 ## Instalar desde Codex
 

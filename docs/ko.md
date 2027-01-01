@@ -4,11 +4,11 @@
 
 Codex가 Mac의 Skydive에 작업을 보내고 JSON으로 보고를 받는 비공식 실험용 스킬입니다. 별도 GUI는 없으며 Skydive가 현재 보이는 화면을 직접 조작합니다.
 
-![왼쪽에서 Skydive가 게임을 조작하고 오른쪽에서 Codex가 저장된 점수와 ZIP 파일을 확인합니다.](../.github/media/starhop.gif)
+![Codex CLI와 테스트 다시 보기(43초)](../.github/media/starhop-codex.gif)
 
-[전체 영상 보기(32초)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
+[Codex CLI와 테스트 다시 보기(43초)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex.mp4) · [실제 실행 녹화(32초)](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
 
-Skydive가 별 세 개를 모으고 점수를 저장한 뒤 ZIP 파일을 내보냅니다. Codex는 로컬에서 실행한 Cloudflare Worker에서 300점을 다시 읽고 ZIP 파일을 검사합니다. 영상에서는 터미널 출력을 발췌하고 대기 시간을 줄였으며 빠른 동작은 느리게 재생합니다. 클라우드 배포는 하지 않았습니다.
+오른쪽 Codex CLI에 요청을 입력하면 왼쪽에서 Skydive가 별 세 개를 모은 이전 녹화가 재생됩니다. Codex가 로컬 Worker에서 300점을 다시 읽고 당시 내보낸 ZIP을 검사합니다. 32초 영상에서는 실제로 요청을 보내고 게임을 조작하는 과정을 볼 수 있습니다.
 
 ## Codex에서 설치하기
 

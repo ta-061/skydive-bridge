@@ -4,20 +4,22 @@
 
 Skydive Bridgeは、CodexからMacのSkydiveに画面操作を依頼し、結果をJSONで受け取れる非公式のスキルです。
 
-左のゲームでSkydiveが星を3つ集め、スコアを保存してアプリをZIPに書き出します。右のCodexは、保存先から**300点**を読み出し、ZIPが壊れていないかを検査します。
+右のCodex CLIに依頼文を入力すると、左でSkydiveがゲームを操作したときの録画が再生されます。続けてCodexが当時の保存先から**300点**を読み出し、書き出したZIPにエラーがないかを検査します。
 
-![左でSkydiveがゲームを操作し、右でCodexが保存された300点とZIPの検査結果を確認する様子](../.github/media/starhop.gif)
+![右のCodex CLIに依頼文を入力し、左でSkydiveのプレイ録画を再生した後、スコアとZIPを確認する様子](../.github/media/starhop-codex.gif)
 
-[ビルドから動作確認までの動画を見る（32秒・1080p）](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4) · [スマホ向け縦版](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-social.mp4)
+[対話型Codexでのビルドと録画の再生（43秒）](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex.mp4) · [スマホ向け縦版](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop-codex-social.mp4) · [Skydiveに操作を依頼したときの実演（32秒）](https://github.com/ta-061/skydive-bridge/releases/download/v0.2.0/starhop.mp4)
 
 <details>
-<summary>撮影方法とデモの範囲</summary>
+<summary>2本の映像の違いと撮影方法</summary>
 
-Macの仮想ディスプレイで、Codex CLIの2つのセッションを収録しました。最初にCodexがデモ用ゲーム「Starhop」に「+100」が浮かぶ演出を追加してビルドしました。次のセッションでは、用意しておいた以下の依頼文をCodexがブリッジ経由でSkydiveに送りました。
+43秒版は、Macの仮想ディスプレイで対話型のCodex CLIを起動するところから始まります。最初の依頼で、Codexがゲームに「+100」が浮かぶ演出を追加し、ビルドします。次のセッションでは、`bridge preview` で依頼内容を確認し、以前のビルドで成功したプレイテストの録画を再生します。保存結果とZIPはその場で再検査しました。GIFは2つ目の依頼から始まります。
+
+32秒版は、実際にCodexが `bridge run` でSkydiveに以下の依頼を送ったときの記録です。こちらのターミナルは `codex exec --json` の出力を抜粋して表示しています。
 
 > In Starhop, click all 3 gold stars, then Save score. Read the score. Click View builds and Export ZIP once. Report the score and ZIP filename. Use only Starhop.
 
-ゲームは入力位置に合わせて大きなカーソルを表示します。ターミナルには撮影用のフィルターを通して `codex exec --json` の出力を抜粋しています。映像は待ち時間を短縮し、速い操作をスローにしています。
+ゲームは入力位置に合わせて大きなカーソルを表示します。映像は待ち時間を短縮し、文字入力と再生の速度を調整しました。再生には撮影用のローカルプレーヤーを使用しています。
 
 スコアはWranglerでローカル実行したCloudflare WorkersのKVに保存しました。ZIPもMac内に書き出し、外部へのデプロイは行っていません。ゲームや検証処理、撮影環境はスキルに含まれません。仮想ディスプレイでもマウスやキーボードはMac本体と共有します。
 
