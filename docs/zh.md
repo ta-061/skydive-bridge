@@ -35,7 +35,7 @@ TASK
 
 > 使用 $skydive-bridge 检查是否就绪。不要启动应用。
 
-实际使用前请[设置 Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)，检查宿主应用的辅助功能权限，打开文本输入框。隐藏敏感窗口，确认麦克风状态，并在操作时留意屏幕。运行可能消耗账户额度。结束后请手动退出 Skydive。
+实际使用前请[设置 Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)，检查宿主应用的辅助功能权限，打开文本输入框。隐藏敏感窗口，确认麦克风状态，并在操作时留意屏幕。运行可能消耗账户额度。当前源码版收到报告后，若仍为同一空闲进程且没有草稿或其他任务，将尝试正常退出 Skydive。使用 `--keep-open` 可保持应用打开。鼠标短暂停顿不会重复发送任务。
 
 > 使用 $skydive-bridge 在计算器中计算 246 + 137，保留结果。不要操作其他应用。
 

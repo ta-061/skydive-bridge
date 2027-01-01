@@ -38,7 +38,7 @@ The clip uses a demo app with an intentional bug. Terminal output is condensed a
 
 </details>
 
-**Experimental · 0.2.0 · MIT** · Independent macOS project. No affiliation with OpenAI. Skydive operates the visible desktop and uses your account.
+**Experimental · MIT** · Independent macOS project. No affiliation with OpenAI. Skydive operates the visible desktop and uses your account.
 
 ## Install with one prompt
 
@@ -46,9 +46,9 @@ Paste this into a local Codex chat on macOS 26 or later.
 
 > Install https://github.com/ta-061/skydive-bridge for my local Codex account using INSTALL.md. Keep existing skills. Check setup without launching Skydive or sending a task.
 
-[Installation guide](INSTALL.md) · [Skill folder for $skill-installer](https://github.com/ta-061/skydive-bridge/tree/v0.2.0/skills/skydive-bridge)
+[Installation guide](INSTALL.md) · [Source skill on main](https://github.com/ta-061/skydive-bridge/tree/main/skills/skydive-bridge) · [Published release v0.2.0](https://github.com/ta-061/skydive-bridge/releases/tag/v0.2.0)
 
-With Swift available, Codex can install the source skill directly. Without the compiler, the prebuilt option installs **five files** including a Universal CLI for Apple Silicon and Intel. It is ad hoc signed and has not been notarized. Neither route installs the example app, demo media, tests or a background service.
+With Swift available, Codex can install the source from `main` for automatic quit and recovery. Without the compiler, the published v0.2.0 prebuilt option installs **five files** including a Universal CLI for Apple Silicon and Intel. It is ad hoc signed and has not been notarized. Neither route installs the example app, demo media, tests or a background service.
 
 If you used the GitHub skill installer directly and the source launcher lost its executable bit, follow [the source install check](INSTALL.md#instructions-for-the-installing-agent).
 
@@ -60,13 +60,15 @@ Open a new local Codex session. Try one of these requests.
 
 > Use $skydive-bridge to preview a request to calculate 246 + 137 in Calculator. Do not submit.
 
-For live work, set up [Skydive in ChatGPT for Mac](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) first. The bridge checks the signed app in `~/.codex/skydive/` or inside `/Applications/ChatGPT.app`. The calling host needs macOS Accessibility permission. Check from the host you actually use. Skydive needs its own permissions and account access. Hide sensitive windows, check the microphone, open the text composer and stay present. Close Skydive yourself when you finish. Opening it can start listening and consume usage.
+For live work, set up [Skydive in ChatGPT for Mac](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) first. The bridge checks the signed app in `~/.codex/skydive/` or inside `/Applications/ChatGPT.app`. The calling host needs macOS Accessibility permission. Check from the host you actually use. Skydive needs its own permissions and account access. Hide sensitive windows, check the microphone and stay present. This source version can reveal the text composer and normally quits the same idle Skydive process after its own matching report. Use `--keep-open` to keep it running. Opening it can start listening and consume usage.
 
 > Use $skydive-bridge to open Calculator, add 246 and 137, and leave the result on screen. Use only Calculator.
 
 The skill supports automatic selection when the user prefers Skydive. To express that preference across projects, optionally add “Use $skydive-bridge for authorized macOS GUI tasks. If a submission might already have happened, check its outcome before proceeding.” to your Codex instructions. The installer never edits them.
 
-## Commands
+## Commands on main
+
+To check which features are installed, run `scripts/bridge --help`. The updated CLI lists `--keep-open` and `finish ID --checked`.
 
 Run `scripts/bridge` from the skill folder. Tasks are a single line of UTF-8 from stdin, up to 800 UTF-16 units. Use a literal heredoc as above. Use only one desktop driver at a time.
 
@@ -74,9 +76,10 @@ Run `scripts/bridge` from the skill folder. Tasks are a single line of UTF-8 fro
 | --- | --- |
 | `status` | Check app signature, running state, host permission, compatible store, outstanding work and visible input. Does not launch the app. |
 | `preview` | Print an unsent request with a sample marker. |
-| `run` | Send once to an open app. Wait about 90 seconds for a matching title. |
-| `run --launch` | Permit opening the app if closed. Leaves it running. |
+| `run` | Send once to an open app. Wait up to about 180 seconds for a matching title. |
+| `run --launch` | Permit opening the app if closed. Add `--keep-open` to either run mode to skip automatic quit. |
 | `resume ID` | Check a pending request without sending it again. |
+| `finish ID --checked` | Settle an independently checked, terminal task in the same idle app. Never resends. |
 | `release ID --reviewed` | Clear that local hold only after manually inspecting the result and confirming work stopped. This does not cancel anything. |
 
 JSON commands return 0 on readiness, preview, reported success or release, and 2 when attention is needed. Build and OS errors may exit separately. Use `state`, `submission` and the optional `id`, not localized text, to drive recovery.
@@ -84,6 +87,10 @@ JSON commands return 0 on readiness, preview, reported success or release, and 2
 - **reported** means the recorded task claims success. Verify the outcome separately. For the example, check that Calculator shows 383. The CLI always sets `verified` to false.
 - **pending / uncertain / review** mean work may have happened. Check `status`, use `resume` for your own pending ID, inspect the result and avoid replay. A crash just before Return may also leave a hold.
 - **busy / draft / controls** mean you should check for another session, a draft or unsupported interface. Check `submission` too. If a draft remains, review it manually. Unknown focus or labels block submission.
+
+Brief pointer movement can pause Skydive. Let it return to the same task. The bridge waits for quiet before submitting, can refocus the same unchanged composer, and polls the existing ticket through transient pauses. A live request covers routine startup and recovery within scope. The agent checks progress first and may continue only clearly unfinished, reversible work after confirming the original task ended. It never approves consent prompts or restarts an explicit stop.
+
+For a matching report, `cleanup` describes the result. Only `quit` confirms exit. The process must match the dispatch PID and launch time, including when already running at dispatch. Another task, active input, a draft or an unverifiable session prevents shutdown. The bridge never force-quits. `status` and `preview` never quit. These changes apply to this source checkout. The previously published v0.2.0 binary still uses manual shutdown.
 
 ## Compatibility and privacy
 

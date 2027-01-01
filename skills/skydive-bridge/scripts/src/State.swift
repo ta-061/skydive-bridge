@@ -63,29 +63,82 @@ func readTask(_ data: Data) throws -> String {
   return text
 }
 
-func waitForReport(_ initial: Ticket, store: TaskDB, lock: Reservation, seconds: Double = 90) throws
-  -> (BridgeError, String?)
-{
+// Restricted to reads or a pre-submit focus check. Never wrap a write, Return or launch.
+func retryRead<T>(
+  _ retryable: [BridgeError], attempts: Int = 12, interval: useconds_t = 250_000,
+  _ body: () throws -> T
+) throws -> T {
+  var remaining = attempts
+  while true {
+    do { return try body() } catch let error as BridgeError
+      where retryable.contains(error) && remaining > 1
+    {
+      remaining -= 1
+      if interval > 0 { usleep(interval) }
+    }
+  }
+}
+
+struct Observation {
+  let state: BridgeError
+  let text: String?
+  let ticket: Ticket
+  let phase: String
+}
+
+func waitForReport(
+  _ initial: Ticket, store: TaskDB, lock: Reservation, seconds: Double = 180,
+  settle: Double = 4, waitTick: () throws -> Void = { usleep(400_000) }
+) throws -> Observation {
   var ticket = initial
+  var phase = "waiting"
+  var settlingSince: Double?
   let end = ProcessInfo.processInfo.systemUptime + seconds
+  func observation(_ state: BridgeError, _ text: String? = nil) -> Observation {
+    Observation(state: state, text: text, ticket: ticket, phase: phase)
+  }
   repeat {
-    if let record = try store.lookup(ticket) {
+    // Keep polling the same receipt through incidental mouse pauses and short DB locks.
+    let record = try retryRead([.store], attempts: seconds > 0 ? 6 : 1) {
+      try store.lookup(ticket)
+    }
+    if let record {
       if ticket.row == nil {
         ticket.row = record.id
         ticket.submission = record.submission_id
         try lock.save(ticket, new: false)
       }
+      phase = record.phase
       let (status, value) = ticket.decode(record)
       switch status {
       case "result":
         try lock.release(ticket.id)
-        return (.reported, value)
-      case "failed": return (.review, value)
-      case "unverified": return (.uncertain, nil)
-      default: break
+        return observation(.reported, value)
+      case "failed", "unverified":
+        if status == "failed" && phase != "interrupted" { return observation(.review, value) }
+        // A transient interruption may clear. A title may also arrive after "done".
+        let now = ProcessInfo.processInfo.systemUptime
+        if settlingSince == nil { settlingSince = now }
+        if now >= end || now - (settlingSince ?? now) >= settle {
+          return observation(status == "failed" ? .review : .uncertain, value)
+        }
+      default: settlingSince = nil
       }
     }
-    if seconds > 0 { usleep(400000) }
+    if seconds > 0 { try waitTick() }
   } while ProcessInfo.processInfo.systemUptime < end
-  return (.pending, nil)
+  if settlingSince != nil { return observation(phase == "interrupted" ? .review : .uncertain) }
+  return observation(.pending)
+}
+
+// The caller must already have inspected the destination. This command never submits.
+// Unknown, active, stale, replaced and explicitly stopped requests keep the original hold.
+func finishChecked(
+  _ ticket: Ticket, store: TaskDB, lock: Reservation, inspectIdle: () throws -> Void
+) throws {
+  guard ticket.client != nil, try lock.load()?.id == ticket.id, try store.finishedAlone(ticket)
+  else { throw BridgeError.review }
+  try inspectIdle()
+  guard try store.finishedAlone(ticket) else { throw BridgeError.review }
+  try lock.release(ticket.id)
 }

@@ -35,7 +35,7 @@ Ejecuta `./install.sh`. La ruta habitual es `~/.codex/skills/skydive-bridge`. El
 
 > Usa $skydive-bridge para comprobar si Skydive está listo. No abras la aplicación.
 
-Para usarlo en vivo, [configura Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), revisa el permiso de accesibilidad de la aplicación anfitriona y abre el campo de texto. Oculta las ventanas privadas, revisa el micrófono y supervisa la tarea. Puede consumir tu cuota. Cierra Skydive al terminar.
+Para usarlo en vivo, [configura Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), revisa el permiso de accesibilidad de la aplicación anfitriona y abre el campo de texto. Oculta las ventanas privadas, revisa el micrófono y supervisa la tarea. Puede consumir tu cuota. Esta versión del código fuente intenta cerrar Skydive tras el informe si es la misma sesión, está inactiva y no hay otro trabajo ni borradores. Usa `--keep-open` para mantenerla abierta. Una pausa breve del puntero no reenvía la tarea.
 
 > Usa $skydive-bridge para sumar 246 y 137 en Calculadora. Deja el resultado visible y usa solo Calculadora.
 

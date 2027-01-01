@@ -27,6 +27,30 @@ struct Record: Codable {
   let state: String
   let title: String?
   let reason: String?
+
+  // Report only a fixed category, never free-form store content. A stop or cancellation
+  // wins over every other signal. An interrupted task is not permission to run it again.
+  var phase: String {
+    let values = [state, reason ?? ""]
+    if values.contains(where: { ["cancelled", "canceled", "stopped"].contains($0) }) {
+      return "stopped"
+    }
+    if !isTerminal { return state == "paused" ? "paused" : "waiting" }
+    if values.contains("interrupted") { return "interrupted" }
+    if values.contains(where: { ["failed", "error"].contains($0) }) { return "failed" }
+    if state == "done" { return "done" }
+    return "waiting"
+  }
+
+  var isTerminal: Bool {
+    ["failed", "cancelled", "canceled", "stopped", "error", "interrupted", "done"].contains(state)
+  }
+}
+
+// A PID can be reused. Older tickets have no identity and cannot authorize a quit.
+struct ClientInstance: Codable, Equatable {
+  let pid: Int32
+  let started: TimeInterval
 }
 
 // The original request and reply stay in the client. Store only correlation metadata.
@@ -38,6 +62,8 @@ struct Ticket: Codable {
   let tag: String
   var row: Int64?
   var submission: String?
+  var client: ClientInstance?
+  var keepOpen: Bool?
 
   static func make(_ task: String, store: TaskDB) throws -> (Ticket, String) {
     let id = UUID().uuidString
@@ -55,24 +81,24 @@ struct Ticket: Codable {
     switch language {
     case .en:
       suffix =
-        "Set only the task title to '\(ok)' on success or '\(no)' on failure. Replace the placeholder with the actual one-line answer or reason. Do not speak or type the report elsewhere."
+        "After a brief pointer pause, check progress and continue only unfinished steps. Respect Stop, takeover and consent prompts. Set only the task title to '\(ok)' on success or '\(no)' on failure. Replace the placeholder with the actual one-line answer or reason. Do not speak or type the report elsewhere."
     case .ja:
       suffix =
-        "成功時は「\(ok)」、失敗時は「\(no)」の形式でタスクのタイトルだけに報告してください。山括弧の部分を実際の答えか理由の1行に置き換え、読み上げや他の場所への入力はしないでください。"
+        "マウスの一時的な動きで中断したら、落ち着いてから進捗を確認し、未完の手順だけ続けてください。停止指示・手動操作・同意画面では待ってください。成功時は「\(ok)」、失敗時は「\(no)」の形式でタスクのタイトルだけに報告してください。山括弧の部分を実際の答えか理由の1行に置き換え、読み上げや他の場所への入力はしないでください。"
     case .zh:
-      suffix = "仅在任务标题中报告，成功用“\(ok)”，失败用“\(no)”。将尖括号部分替换为一行实际答案或原因。请勿朗读或在其他地方输入报告。"
+      suffix =
+        "鼠标短暂移动后请检查进度，只继续未完成的步骤。遇到停止、手动接管或授权提示时请等待。仅在任务标题中报告，成功用“\(ok)”，失败用“\(no)”。将尖括号部分替换为一行实际答案或原因。请勿朗读或在其他地方输入报告。"
     case .ko:
       suffix =
-        "성공하면 ‘\(ok)’, 실패하면 ‘\(no)’ 형식으로 작업 제목에만 보고하세요. 꺾쇠 부분을 한 줄의 실제 답이나 이유로 바꾸세요. 다른 곳에 보고 내용을 입력하거나 읽어 주지 마세요."
+        "마우스 이동으로 잠시 멈추면 진행 상황을 확인하고 남은 단계만 계속하세요. 중지, 수동 조작 또는 동의 요청 시 기다리세요. 성공하면 ‘\(ok)’, 실패하면 ‘\(no)’ 형식으로 작업 제목에만 보고하세요. 꺾쇠 부분을 한 줄의 실제 답이나 이유로 바꾸세요. 다른 곳에 보고 내용을 입력하거나 읽어 주지 마세요."
     case .es:
       suffix =
-        "Usa solo el título de la tarea para informar. Si tienes éxito, escribe «\(ok)». Si falla, escribe «\(no)». Sustituye el marcador por la respuesta o el motivo en una línea. No leas ni escribas el informe en otro lugar."
+        "Tras una pausa breve del puntero, comprueba el progreso y continúa solo los pasos pendientes. Respeta las órdenes de parar, el control manual y las solicitudes de consentimiento. Usa solo el título de la tarea para informar. Si tienes éxito, escribe «\(ok)». Si falla, escribe «\(no)». Sustituye el marcador por la respuesta o el motivo en una línea. No leas ni escribas el informe en otro lugar."
     }
     return task + " " + suffix
   }
   func decode(_ record: Record) -> (String, String?) {
-    let failed = ["failed", "cancelled", "canceled", "stopped", "error", "interrupted"]
-    if failed.contains(record.state) || failed.contains(record.reason ?? "") {
+    if ["stopped", "failed", "interrupted"].contains(record.phase) {
       return ("failed", nil)
     }
     guard record.state == "done" else { return ("pending", nil) }
@@ -171,6 +197,16 @@ final class TaskDB {
     return sqlite3_column_int64(stmt, 0)
   }
   func highWater() throws -> Int64 { try scalar("SELECT IFNULL(MAX(id),0) FROM tasks") }
+
+  // Require a single matching, finished task since dispatch. Never close a session
+  // that has been used for another request, including one outside this bridge.
+  func finishedAlone(_ ticket: Ticket) throws -> Bool {
+    guard let row = ticket.row, ticket.submission != nil,
+      let record = try lookup(ticket), record.isTerminal, record.phase != "stopped",
+      try highWater() == row
+    else { return false }
+    return try scalar("SELECT COUNT(*) FROM tasks WHERE id > \(ticket.before)") == 1
+  }
 
   func lookup(_ ticket: Ticket) throws -> Record? {
     guard profile == ticket.profile, try Self.identity(file) == profile else {

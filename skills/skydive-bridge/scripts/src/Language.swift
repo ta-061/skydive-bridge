@@ -53,9 +53,10 @@ enum BridgeError: String, Error, CaseIterable {
       ]
     case .controls:
       strings = [
-        "Open the Skydive text field. Check UI language and version.",
-        "Skydiveの入力欄を開き、表示言語とバージョンを確認してください。", "请打开输入框并检查界面语言和版本。", "입력란을 열고 표시 언어와 버전을 확인하세요.",
-        "Abre el cuadro de texto y comprueba el idioma y la versión.",
+        "Text field not ready. An authorized run can reveal a hidden composer.",
+        "入力欄を確認できません。非表示なら実行時に自動で表示を試みます。", "无法确认输入框。执行时可以尝试自动显示隐藏的输入框。",
+        "입력란을 확인하지 못했습니다. 실행 시 숨겨진 입력란을 표시할 수 있습니다.",
+        "Campo no disponible. Al ejecutar se intentará mostrar el campo oculto.",
       ]
     case .busy:
       strings = [

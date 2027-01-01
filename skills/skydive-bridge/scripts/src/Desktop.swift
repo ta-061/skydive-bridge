@@ -16,7 +16,42 @@ func checkEditor(_ value: String?, expected: String, focused: Bool) throws {
   guard focused, let value, value.utf8.elementsEqual(expected.utf8) else { throw BridgeError.draft }
 }
 
-final class Desktop {
+// HID idle times only. Never capture pointer positions, keystrokes or event contents.
+private func quiet() -> Bool {
+  let events: [CGEventType] = [
+    .mouseMoved, .keyDown, .flagsChanged, .leftMouseDown,
+    .rightMouseDown, .leftMouseDragged, .scrollWheel,
+  ]
+  return events.allSatisfy {
+    CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: $0) >= 1
+  }
+}
+
+protocol SessionApp {
+  var instance: ClientInstance? { get }
+  func checkIdle() throws
+  func quit() throws -> String
+}
+
+func quitAfterTask(
+  _ ticket: Ticket, store: TaskDB,
+  connect: () throws -> SessionApp = { try Desktop(launch: false) }
+) -> String {
+  if ticket.keepOpen == true { return "kept_open" }
+  guard let owner = ticket.client else { return "unknown_instance" }
+  do {
+    guard try store.finishedAlone(ticket) else { return "other_activity" }
+    let app = try connect()
+    guard app.instance == owner else { return "different_instance" }
+    try app.checkIdle()
+    guard try store.finishedAlone(ticket), app.instance == owner else { return "other_activity" }
+    return try app.quit()
+  } catch let error as BridgeError { return "skipped_" + error.rawValue } catch {
+    return "skipped_unknown"
+  }
+}
+
+final class Desktop: SessionApp {
   static let locations = [
     FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
       ".codex/skydive/Skydive.app"),
@@ -43,6 +78,10 @@ final class Desktop {
 
   private let app: NSRunningApplication
   private let root: Element
+  var instance: ClientInstance? {
+    guard !app.isTerminated, let date = app.launchDate else { return nil }
+    return ClientInstance(pid: app.processIdentifier, started: date.timeIntervalSince1970)
+  }
 
   init(launch: Bool) throws {
     guard let installed = Self.locations.first(where: Self.authentic) else { throw BridgeError.app }
@@ -128,25 +167,65 @@ final class Desktop {
 
   func inspect() throws { _ = try emptyEditor(open: false) }
 
+  var canShowComposer: Bool {
+    guard let menu = try? idleMenu() else { return false }
+    let show = menu.filter { Control.show.matches(title($0)) }
+    return show.count == 1 && (attribute(show[0], "AXEnabled") as Bool?) == true
+  }
+
+  func checkIdle() throws {
+    // The title can arrive just before Stop becomes disabled. Do not press Stop.
+    try retryRead([.busy, .controls], attempts: 16) {
+      guard quiet() else { throw BridgeError.busy }
+      _ = try idleMenu()
+    }
+    // A hidden composer might have a draft. Only use the idle app's Show Composer.
+    _ = try emptyEditor(open: true)
+    guard quiet() else { throw BridgeError.busy }
+    try inspect()
+  }
+
+  func quit() throws -> String {
+    // Recheck the same process and the empty composer immediately before a normal quit.
+    try inspect()
+    guard quiet(), !app.isTerminated else { throw BridgeError.busy }
+    guard app.terminate() else { return "quit_declined" }
+    let end = ProcessInfo.processInfo.systemUptime + 3
+    while !app.isTerminated && ProcessInfo.processInfo.systemUptime < end {
+      RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+    }
+    return app.isTerminated ? "quit" : "quit_requested"
+  }
+
   // Only Return is synthesized. Verify the target and exact UTF-8 draft first.
   func submit(_ request: String, beforeReturn: () throws -> Void) throws {
-    let field = try emptyEditor(open: true)
-    _ = app.activate(options: [])
-    usleep(250000)
-    if (attribute(field, "AXFocused") as Bool?) != true {
-      AXUIElementPerformAction(field, "AXPress" as CFString)
-      usleep(350000)
+    try retryRead([.busy], attempts: 24) {
+      guard quiet() else { throw BridgeError.busy }
     }
-    AXUIElementSetAttributeValue(field, "AXFocused" as CFString, kCFBooleanTrue)
-    usleep(180000)
+    let field = try emptyEditor(open: true)
     func verify(_ expected: String) throws {
-      _ = try idleMenu()
-      guard let current = try editor(), CFEqual(current, field),
-        let focus: Element = attribute(root, "AXFocusedUIElement"), CFEqual(focus, field)
-      else { throw BridgeError.draft }
-      try checkEditor(
-        attribute(field, "AXValue"), expected: expected,
-        focused: attribute(field, "AXFocused") == true)
+      var refocuses = 0
+      try retryRead([.controls], attempts: 24) {
+        _ = try idleMenu()
+        guard let current = try editor(), CFEqual(current, field) else {
+          throw BridgeError.controls
+        }
+        try checkEditor(attribute(field, "AXValue"), expected: expected, focused: true)
+        guard quiet() else { throw BridgeError.controls }
+        if let focus: Element = attribute(root, "AXFocusedUIElement"),
+          CFEqual(focus, field), (attribute(field, "AXFocused") as Bool?) == true
+        {
+          return
+        }
+        // Only focus the same verified input. A changed draft or active session aborts.
+        if refocuses < 2 {
+          refocuses += 1
+          _ = app.activate(options: [])
+          AXUIElementPerformAction(field, "AXPress" as CFString)
+          AXUIElementSetAttributeValue(field, "AXFocused" as CFString, kCFBooleanTrue)
+        }
+        throw BridgeError.controls
+      }
     }
     try verify("")
     guard

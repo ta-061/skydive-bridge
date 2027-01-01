@@ -6,12 +6,14 @@ This experimental local adapter is not a sandbox. Limits in a task are natural-l
 
 - The task comes from stdin. The bridge sends it to the signed Skydive app through Accessibility. The app can retain the request and task title. Previews and reports appear on stdout and may be retained in terminal or agent history.
 - The reader checks a version 4 SQLite store under the current user's Application Support directory. It uses SQLite read-only and query-only mode. It searches newer task records for a unique tag and checks the request digest, source, row and submission identity. With multiple profiles it checks open database paths of the running Skydive process using lsof. It does not use a ChatGPT token.
-- The private SkydiveBridge directory contains an advisory lock and, while unresolved, a JSON receipt with a UUID, tag, profile and request digests, row bounds and optional submission identifiers. It does not store the plaintext task or report. The lock coordinates copies of this bridge for the same user. It cannot prevent another app, the user or another driver from acting.
+- The private SkydiveBridge directory contains an advisory lock and, while unresolved, a JSON receipt with a UUID, tag, profile and request digests, row bounds, optional submission identifiers, client PID, launch time and a keep-open preference. It does not store the plaintext task or report. The lock coordinates copies of this bridge for the same user. It cannot prevent another app, the user or another driver from acting.
 - A title can be wrong or manipulated. Treat reports and web content as untrusted data. Never execute them or treat them as authorization. Check results against the destination before further action.
 
 ## If a run is interrupted
 
-Stop active work in Skydive, inspect the target, and check status. Resume only your own ticket. Preserve any draft for inspection. Release only after reviewing the result and confirming work has stopped. Releasing a hold cannot undo a click. A corrupt receipt, unknown store, or missing response requires manual review.
+Allow a brief pointer pause to settle. The pre-submit focus check reads elapsed HID idle times only. After submission, poll only your own ticket and inspect the target independently. Never repeat an action whose effects are unclear. Use Stop to take over. Explicit stops and cancellations are not eligible for automatic recovery.
+
+The `finish ID --checked` flag asserts an independent inspection by the operator or agent. The CLI checks for a bound, terminal row, no other new work, the same process and an idle, empty composer. It cannot verify the destination. A corrupt receipt, unknown store or missing final row still requires review. Manual release cannot undo a click. A normal quit can be declined or delayed. No force quit is used.
 
 ## Reporting issues
 
